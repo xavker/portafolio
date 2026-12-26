@@ -299,73 +299,155 @@
             <div class="w-full lg:w-[410px] flex-shrink-0 space-y-4">
                 <!-- 3D Holographic Photo Station with Articulated Robotic Arm -->
                 <div id="robot-station" class="robot-station cyber-glass rounded-2xl p-4 border border-cyan-500/30 neon-box-glow overflow-hidden">
-                    <div class="flex items-center justify-between text-[10px] font-mono text-cyan-400/90 mb-2">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-cyan-400/90 mb-1.5">
                         <span class="flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                            ARM_CTRL // J1-J2-J3 ACTIVO
+                            KUKA_CTRL // 6-DOF IK ACTIVO
                         </span>
-                        <span id="arm-telemetry" class="text-slate-400">X: 0.0 | Y: 0.0 | θ: 0°</span>
+                        <span id="arm-telemetry" class="text-slate-400">J1: 0° | J2: 0° | J3: 0°</span>
                     </div>
 
-                    <div class="relative flex flex-col items-center justify-center pt-1 pb-2 min-h-[290px]">
-                        <!-- Brazo Robótico Articulado SVG -->
-                        <svg id="robotic-arm-svg" class="w-full h-24 pointer-events-none arm-glow -mb-5 z-20" viewBox="0 0 360 110" preserveAspectRatio="xMidYMid meet">
-                            <!-- Base de anclaje superior -->
-                            <rect x="132" y="2" width="96" height="14" rx="3" fill="#0f172a" stroke="#00f2fe" stroke-width="1.5"/>
-                            <path d="M 142 2 L 150 16 M 158 2 L 166 16 M 174 2 L 182 16 M 190 2 L 198 16 M 206 2 L 214 16" stroke="#f59e0b" stroke-width="1.5" opacity="0.65"/>
-                            <!-- Eslabón superior (J1 -> J2) -->
-                            <g id="arm-upper-group" style="transform-origin: 180px 14px;">
-                                <circle cx="180" cy="14" r="9" fill="#0d1527" stroke="#00f2fe" stroke-width="2"/>
-                                <circle cx="180" cy="14" r="3" fill="#00f2fe"/>
-                                <line x1="180" y1="14" x2="152" y2="54" stroke="#1e293b" stroke-width="12" stroke-linecap="round"/>
-                                <line x1="180" y1="14" x2="152" y2="54" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-                                <!-- Pistón hidráulico auxiliar -->
-                                <line x1="194" y1="14" x2="165" y2="48" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 2"/>
-                                <!-- Eslabón inferior (J2 -> J3 Muñeca y Pinza) -->
-                                <g id="arm-lower-group" style="transform-origin: 152px 54px;">
-                                    <circle cx="152" cy="54" r="7" fill="#0d1527" stroke="#f59e0b" stroke-width="2"/>
-                                    <circle cx="152" cy="54" r="2.5" fill="#f59e0b"/>
-                                    <line x1="152" y1="54" x2="180" y2="90" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
-                                    <line x1="152" y1="54" x2="180" y2="90" stroke="#00f2fe" stroke-width="2.5" stroke-linecap="round"/>
-                                    <!-- Muñeca J3 -->
-                                    <circle cx="180" cy="90" r="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-                                    <!-- Pinzas mecánicas dobles acopladas al marco 3D -->
-                                    <path d="M 176 92 L 154 106 L 146 106" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M 184 92 L 206 106 L 214 106" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <circle cx="150" cy="106" r="2.5" fill="#00f2fe"/>
-                                    <circle cx="210" cy="106" r="2.5" fill="#00f2fe"/>
-                                </g>
-                            </g>
-                        </svg>
+                    <div id="robot-viewport" class="relative w-full h-[350px] flex items-end justify-center overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_top,rgba(0,242,254,0.09),rgba(7,11,20,0.92)_68%)] border border-slate-800/80">
+                        <!-- Fondo de retícula técnica sutil -->
+                        <div class="absolute inset-0 pointer-events-none opacity-25" style="background-image: linear-gradient(to right, rgba(56,189,248,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.12) 1px, transparent 1px); background-size: 24px 24px;"></div>
 
-                        <!-- Marco 3D Holográfico con Fotografía Oficial -->
-                        <div id="photo-frame-3d" class="photo-frame-3d relative w-48 h-60 rounded-xl p-1.5 bg-gradient-to-br from-cyan-400/80 via-slate-800 to-blue-500/80 shadow-[0_18px_40px_rgba(0,242,254,0.28)] border border-cyan-300/60 z-10">
-                            <!-- Esquinas metálicas -->
-                            <div class="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-cyan-300 rounded-tl"></div>
-                            <div class="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-cyan-300 rounded-tr"></div>
-                            <div class="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-cyan-300 rounded-bl"></div>
-                            <div class="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-cyan-300 rounded-br"></div>
+                        <!-- Marco 3D Holográfico con Fotografía Oficial (posicionamiento acoplado por IK) -->
+                        <div id="photo-frame-3d" class="photo-frame-3d absolute w-[156px] h-[196px] rounded-lg p-[5px] bg-gradient-to-br from-slate-300/70 via-slate-700 to-slate-900 shadow-[0_24px_45px_rgba(0,0,0,0.85),0_0_24px_rgba(0,242,254,0.28)] border border-cyan-300/70 z-10" style="left: 50%; top: 132px; transform: translate(-50%, 0); transform-origin: 50% 0%;">
+                            <!-- Puntos de anclaje superiores (sockets donde sujeta la pinza) -->
+                            <div class="absolute -top-[7px] left-[22%] w-3.5 h-2 rounded-t bg-slate-400 border border-cyan-300/80 shadow-[0_0_6px_rgba(0,242,254,0.6)]"></div>
+                            <div class="absolute -top-[7px] right-[22%] w-3.5 h-2 rounded-t bg-slate-400 border border-cyan-300/80 shadow-[0_0_6px_rgba(0,242,254,0.6)]"></div>
 
-                            <div class="relative w-full h-full rounded-lg overflow-hidden bg-slate-950">
+                            <!-- Esquinas mecanizadas -->
+                            <div class="absolute -top-0.5 -left-0.5 w-3.5 h-3.5 border-t-2 border-l-2 border-cyan-300 rounded-tl pointer-events-none"></div>
+                            <div class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 border-t-2 border-r-2 border-cyan-300 rounded-tr pointer-events-none"></div>
+                            <div class="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 border-b-2 border-l-2 border-cyan-300 rounded-bl pointer-events-none"></div>
+                            <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 border-b-2 border-r-2 border-cyan-300 rounded-br pointer-events-none"></div>
+
+                            <div class="relative w-full h-full rounded overflow-hidden bg-slate-950">
                                 <img id="user-portrait-img" src="https://raw.githubusercontent.com/xavker/portafolio/main/foto.png" alt="Leonardo Xavier Ramón Poma" onerror="this.onerror=null; this.src='foto.png';" class="w-full h-full object-cover object-top filter contrast-105 brightness-95">
-                                <!-- Láser de escaneo holográfico -->
                                 <div class="holo-scanline absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_12px_#00f2fe] pointer-events-none"></div>
-                                <!-- Reflejo de vidrio -->
                                 <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-cyan-300/10 pointer-events-none"></div>
-                                <!-- Badge biométrico inferior -->
-                                <div class="absolute bottom-0 inset-x-0 bg-slate-950/85 backdrop-blur-sm border-t border-cyan-500/40 px-2.5 py-1 flex items-center justify-between text-[9px] font-mono">
+                                <div class="absolute bottom-0 inset-x-0 bg-slate-950/88 backdrop-blur-sm border-t border-cyan-500/40 px-2 py-1 flex items-center justify-between text-[8.5px] font-mono">
                                     <span class="text-cyan-300 font-bold">ROL #55307</span>
-                                    <span class="text-emerald-400">VERIFICADO</span>
+                                    <span class="text-emerald-400 flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-400"></span>VERIFICADO</span>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Brazo Robótico Industrial 6-Ejes SVG (con cinemática inversa real 2-eslabones) -->
+                        <svg id="robotic-arm-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 380 350" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <linearGradient id="metal-dark" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#0f172a"/>
+                                    <stop offset="35%" stop-color="#334155"/>
+                                    <stop offset="65%" stop-color="#475569"/>
+                                    <stop offset="100%" stop-color="#0f172a"/>
+                                </linearGradient>
+                                <linearGradient id="metal-body" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#cbd5e1"/>
+                                    <stop offset="28%" stop-color="#64748b"/>
+                                    <stop offset="72%" stop-color="#334155"/>
+                                    <stop offset="100%" stop-color="#0f172a"/>
+                                </linearGradient>
+                                <linearGradient id="chrome-rod" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#f8fafc"/>
+                                    <stop offset="45%" stop-color="#94a3b8"/>
+                                    <stop offset="100%" stop-color="#334155"/>
+                                </linearGradient>
+                                <radialGradient id="servo-cap" cx="38%" cy="32%" r="65%">
+                                    <stop offset="0%" stop-color="#64748b"/>
+                                    <stop offset="55%" stop-color="#1e293b"/>
+                                    <stop offset="100%" stop-color="#090d16"/>
+                                </radialGradient>
+                                <filter id="arm-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.72"/>
+                                </filter>
+                                <filter id="led-glow" x="-50%" y="-50%" width="200%" height="200%">
+                                    <feGaussianBlur stdDeviation="2.5" result="b"/>
+                                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                </filter>
+                            </defs>
+
+                            <!-- Viga / Riel industrial superior con pernos y franjas de seguridad -->
+                            <g filter="url(#arm-shadow)">
+                                <rect x="28" y="0" width="324" height="12" fill="url(#metal-dark)" stroke="#334155" stroke-width="1"/>
+                                <!-- Base giratoria del pórtico (J0) -->
+                                <path d="M 118,12 L 262,12 L 250,28 L 130,28 Z" fill="url(#metal-body)" stroke="#0f172a" stroke-width="1.2"/>
+                                <rect x="142" y="28" width="96" height="8" rx="2" fill="#0f172a" stroke="#00f2fe" stroke-width="1" opacity="0.9"/>
+                                <!-- Pernos de anclaje -->
+                                <circle cx="134" cy="19" r="2.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+                                <circle cx="150" cy="19" r="2.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+                                <circle cx="230" cy="19" r="2.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+                                <circle cx="246" cy="19" r="2.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+                                <!-- Franjas industriales de advertencia -->
+                                <path d="M 48,2 L 56,10 M 62,2 L 70,10 M 76,2 L 84,10 M 296,2 L 304,10 M 310,2 L 318,10 M 324,2 L 332,10" stroke="#f59e0b" stroke-width="2.2" opacity="0.75"/>
+                            </g>
+
+                            <!-- Conducto de cables flexible (dinámico vía JS) -->
+                            <path id="arm-cable-1" d="" fill="none" stroke="#090d16" stroke-width="6.5" stroke-linecap="round"/>
+                            <path id="arm-cable-1-stripe" d="" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 7" opacity="0.75"/>
+
+                            <!-- Pistón hidráulico hombro-brazo (dinámico vía JS) -->
+                            <g id="arm-hydraulic-group" filter="url(#arm-shadow)">
+                                <line id="hyd-barrel" x1="205" y1="30" x2="180" y2="60" stroke="url(#metal-dark)" stroke-width="8" stroke-linecap="round"/>
+                                <line id="hyd-rod" x1="180" y1="60" x2="160" y2="85" stroke="url(#chrome-rod)" stroke-width="3.6" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- Eslabón superior (J1 Hombro -> J2 Codo, actualizado por IK) -->
+                            <g id="arm-link-1" filter="url(#arm-shadow)">
+                                <line id="link1-body" x1="190" y1="34" x2="142" y2="82" stroke="url(#metal-body)" stroke-width="20" stroke-linecap="round"/>
+                                <line id="link1-recess" x1="190" y1="34" x2="142" y2="82" stroke="#0f172a" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+                                <line id="link1-accent" x1="190" y1="34" x2="142" y2="82" stroke="#00f2fe" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+                            </g>
+
+                            <!-- Eslabón inferior (J2 Codo -> J3 Muñeca, actualizado por IK) -->
+                            <g id="arm-link-2" filter="url(#arm-shadow)">
+                                <line id="link2-body" x1="142" y1="82" x2="190" y2="124" stroke="url(#metal-body)" stroke-width="15" stroke-linecap="round"/>
+                                <line id="link2-recess" x1="142" y1="82" x2="190" y2="124" stroke="#0f172a" stroke-width="6.5" stroke-linecap="round" opacity="0.85"/>
+                                <line id="link2-accent" x1="142" y1="82" x2="190" y2="124" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+                            </g>
+
+                            <!-- Servo Drum J1 (Hombro) -->
+                            <g id="joint-j1" transform="translate(190, 34)" filter="url(#arm-shadow)">
+                                <circle r="16" fill="url(#servo-cap)" stroke="#475569" stroke-width="1.8"/>
+                                <circle r="11.5" fill="none" stroke="#00f2fe" stroke-width="1.5" opacity="0.85" filter="url(#led-glow)"/>
+                                <circle r="5.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+                                <circle cx="0" cy="-13.5" r="1.2" fill="#cbd5e1"/><circle cx="13.5" cy="0" r="1.2" fill="#cbd5e1"/>
+                                <circle cx="0" cy="13.5" r="1.2" fill="#cbd5e1"/><circle cx="-13.5" cy="0" r="1.2" fill="#cbd5e1"/>
+                            </g>
+
+                            <!-- Servo Drum J2 (Codo) -->
+                            <g id="joint-j2" transform="translate(142, 82)" filter="url(#arm-shadow)">
+                                <circle r="13" fill="url(#servo-cap)" stroke="#64748b" stroke-width="1.6"/>
+                                <circle r="9" fill="none" stroke="#f59e0b" stroke-width="1.6" opacity="0.9" filter="url(#led-glow)"/>
+                                <circle r="4.2" fill="#0f172a" stroke="#cbd5e1" stroke-width="1"/>
+                                <circle cx="0" cy="-10.8" r="1" fill="#cbd5e1"/><circle cx="10.8" cy="0" r="1" fill="#cbd5e1"/>
+                                <circle cx="0" cy="10.8" r="1" fill="#cbd5e1"/><circle cx="-10.8" cy="0" r="1" fill="#cbd5e1"/>
+                            </g>
+
+                            <!-- Muñeca J3 + Pinza Neumática de Precisión acoplada al marco -->
+                            <g id="joint-j3-gripper" transform="translate(190, 124)" filter="url(#arm-shadow)">
+                                <!-- Cuerpo de muñeca servo -->
+                                <rect x="-14" y="-9" width="28" height="14" rx="3" fill="url(#metal-dark)" stroke="#64748b" stroke-width="1.2"/>
+                                <circle cx="0" cy="-2" r="5" fill="#0f172a" stroke="#10b981" stroke-width="1.6" filter="url(#led-glow)"/>
+                                <!-- Barra transversal de pinza paralela -->
+                                <rect x="-42" y="4" width="84" height="6" rx="2" fill="url(#metal-body)" stroke="#0f172a" stroke-width="1"/>
+                                <!-- Actuadores de mordazas izquierda y derecha alineados a los sockets del marco -->
+                                <path d="M -36,10 L -36,17 L -29,17 L -29,10 Z" fill="#334155" stroke="#00f2fe" stroke-width="0.9"/>
+                                <path d="M 29,10 L 29,17 L 36,17 L 36,10 Z" fill="#334155" stroke="#00f2fe" stroke-width="0.9"/>
+                                <!-- Almohadillas de agarre / LEDs de bloqueo -->
+                                <rect x="-37" y="16" width="9" height="2.4" rx="1" fill="#00f2fe" filter="url(#led-glow)"/>
+                                <rect x="28" y="16" width="9" height="2.4" rx="1" fill="#00f2fe" filter="url(#led-glow)"/>
+                            </g>
+                        </svg>
                     </div>
 
                     <!-- Controles de Brazo Robótico / Cambio de Foto -->
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-cyan-500/20 text-[10px] font-mono no-print">
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-cyan-500/20 text-[10px] font-mono no-print">
                         <button id="btn-arm-toggle" type="button" onclick="toggleArmAnimation()" class="px-2.5 py-1 rounded bg-slate-900 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-950 transition-colors flex items-center gap-1.5">
                             <i id="arm-toggle-icon" class="fa-solid fa-pause"></i> <span id="arm-toggle-text">Pausar Brazo</span>
                         </button>
+                        <span class="text-[9px] text-slate-500 hidden sm:inline">Mueve el cursor para controlar el brazo</span>
                         <label class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400 hover:text-cyan-300 cursor-pointer transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-camera"></i> <span>Cambiar Foto</span>
                             <input type="file" accept="image/*" class="hidden" onchange="handleLocalPhotoUpload(event)">
@@ -435,7 +517,7 @@
                 <div class="text-[11px] text-cyan-500/80 font-mono mt-0.5">EP Petroecuador (2014-2026)</div>
             </div>
             <div class="cyber-glass rounded-xl p-5 border border-emerald-500/20 text-center hover:border-emerald-400 transition-all group">
-                <div class="text-3xl sm:text-4xl font-display font-extrabold text-emerald-400 group-hover:scale-110 transition-transform">104</div>
+                <div class="text-3xl sm:text-4xl font-display font-extrabold text-emerald-400 group-hover:scale-110 transition-transform">107</div>
                 <div class="text-xs font-mono text-slate-400 mt-1 uppercase tracking-wider">Capacitaciones & Cursos</div>
                 <div class="text-[11px] text-emerald-500/80 font-mono mt-0.5">Técnicas, HSE & Gestión</div>
             </div>
@@ -504,6 +586,62 @@
                     <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
                         <span>Terminal v3.4.2 [Online]</span>
                         <span class="text-cyan-400">Ping: 14ms</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGRO ESPECIAL: RECONOCIMIENTO EP PETROECUADOR SOTE -->
+            <div class="relative rounded-2xl overflow-hidden border border-amber-400/40 bg-gradient-to-br from-slate-900/95 via-slate-950/95 to-amber-950/25 shadow-[0_0_35px_rgba(245,158,11,0.12)] hover:border-amber-300/60 transition-all">
+                <!-- Barra lateral dorada institucional -->
+                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-amber-300 via-amber-500 to-cyan-400"></div>
+                <!-- Detalle sutil superior -->
+                <div class="absolute top-0 right-0 w-72 h-72 bg-amber-400/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative p-6 sm:p-8 pl-7 sm:pl-10 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-mono font-bold tracking-wider uppercase">
+                            <i class="fa-solid fa-award text-amber-300"></i>
+                            <span>Logro Especial &bull; Reconocimiento Institucional</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-mono text-amber-200/90">
+                            <span class="px-2.5 py-1 rounded bg-slate-900/90 border border-amber-400/25">Diciembre 2026</span>
+                            <span class="px-2.5 py-1 rounded bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">EP Petroecuador</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-8 space-y-3">
+                            <div>
+                                <p class="text-xs font-mono uppercase tracking-widest text-amber-400/90">Reconocimiento por Trabajo en Equipo</p>
+                                <h3 class="text-xl sm:text-2xl font-display font-bold text-white mt-1">
+                                    Recuperación de las Operaciones del Sistema de Oleoducto Transecuatoriano (SOTE)
+                                </h3>
+                            </div>
+                            <blockquote class="border-l-2 border-amber-400/50 pl-4 text-slate-300 text-sm leading-relaxed italic">
+                                &ldquo;Por su compromiso, profesionalismo, capacidad de respuesta y espíritu de colaboración. Su trabajo coordinado, responsabilidad y dedicación fueron fundamentales para contribuir a la recuperación de las operaciones del Sistema de Oleoducto Transecuatoriano (SOTE), una infraestructura estratégica para el país, cuya continuidad es esencial para el abastecimiento y el desarrollo nacional, en beneficio de todos los ecuatorianos.&rdquo;
+                            </blockquote>
+                            <p class="text-xs sm:text-sm text-amber-200/90 font-medium pt-1">
+                                <i class="fa-solid fa-quote-left text-amber-400/70 mr-1.5 text-xs"></i>Porque los grandes logros se construyen con el compromiso, la solidaridad y el esfuerzo de todos.
+                            </p>
+                        </div>
+
+                        <div class="lg:col-span-4 space-y-3 lg:border-l lg:border-slate-800/80 lg:pl-6">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Otorgado por</div>
+                            <div class="space-y-3">
+                                <div class="p-3 rounded-lg bg-slate-900/75 border border-slate-800">
+                                    <div class="text-sm font-bold text-white">Econ. Sebastián Maag P.</div>
+                                    <div class="text-xs font-mono text-amber-300/90">Gerente General (S)</div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-slate-900/75 border border-slate-800">
+                                    <div class="text-sm font-bold text-white">Ing. César Zhinin R.</div>
+                                    <div class="text-xs font-mono text-cyan-300/90">Gerente de Transporte</div>
+                                </div>
+                            </div>
+                            <div class="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                                <span>Gobierno del Ecuador</span>
+                                <a href="#oleoducto" class="text-cyan-300 hover:text-cyan-200 transition-colors no-print">Ver SOTE &rarr;</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1111,7 +1249,7 @@
                 </div>
                 <div class="text-xs font-mono text-cyan-400 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                    <span>Total Registrado: <strong id="course-count" class="text-white">104 capacitaciones</strong></span>
+                    <span>Total Registrado: <strong id="course-count" class="text-white">107 capacitaciones</strong></span>
                 </div>
             </div>
 
@@ -1123,7 +1261,7 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                    <button type="button" onclick="filterCategory(this, 'all')" class="filter-btn active px-3 py-1.5 rounded-md text-xs font-mono bg-cyan-500 text-black font-semibold transition-all">Todos (104)</button>
+                    <button type="button" onclick="filterCategory(this, 'all')" class="filter-btn active px-3 py-1.5 rounded-md text-xs font-mono bg-cyan-500 text-black font-semibold transition-all">Todos (107)</button>
                     <button type="button" onclick="filterCategory(this, 'control')" class="filter-btn px-3 py-1.5 rounded-md text-xs font-mono bg-slate-900 text-slate-300 hover:text-cyan-400 border border-slate-800 transition-all">Automatización</button>
                     <button type="button" onclick="filterCategory(this, 'maximo')" class="filter-btn px-3 py-1.5 rounded-md text-xs font-mono bg-slate-900 text-slate-300 hover:text-cyan-400 border border-slate-800 transition-all">Maximo EAM</button>
                     <button type="button" onclick="filterCategory(this, 'hse')" class="filter-btn px-3 py-1.5 rounded-md text-xs font-mono bg-slate-900 text-slate-300 hover:text-cyan-400 border border-slate-800 transition-all">Seguridad / HSE</button>
@@ -1546,6 +1684,38 @@
                     <div class="w-9 h-9 rounded bg-slate-900 border border-slate-800 flex items-center justify-center flex-shrink-0 text-sm text-slate-400 border-slate-700 bg-slate-900/60"><i class="fa-solid fa-language"></i></div>
                     <div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono text-slate-500 font-bold">REG #104</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border text-slate-400 border-slate-700 bg-slate-900/60">Institucional</span></div><h4 class="text-xs font-semibold text-white mt-1 leading-snug">Suficiencia En El Idioma Ingles</h4></div>
                 </div>
+                <div class="course-card cyber-glass rounded-lg p-3.5 border border-slate-800/90 hover:border-cyan-500/50 transition-all flex items-start gap-3" data-category="legal" data-search="105 riesgos de fraude asociados con sobornos sobreprecios y malversacion de activos ep petroecuador 2026 cumplimiento normativa legal 4 horas">
+                    <div class="w-9 h-9 rounded bg-amber-950/50 border border-amber-500/30 flex items-center justify-center flex-shrink-0 text-sm text-amber-400"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono text-slate-500 font-bold">REG #105</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border text-amber-400 border-amber-500/30 bg-amber-950/50">Cumplimiento</span></div>
+                        <h4 class="text-xs font-semibold text-white mt-1 leading-snug">Riesgos de Fraude Asociados con Sobornos, Sobreprecios y Malversación de Activos</h4>
+                        <p class="text-[10px] font-mono text-slate-400 mt-1">EP Petroecuador &bull; 4 h &bull; 17/12/2026</p>
+                    </div>
+                </div>
+                <div class="course-card cyber-glass rounded-lg p-3.5 border border-slate-800/90 hover:border-cyan-500/50 transition-all flex items-start gap-3" data-category="legal" data-search="106 politica antisoborno de la ep petroecuador 2026 integridad normativa legal 4 horas">
+                    <div class="w-9 h-9 rounded bg-amber-950/50 border border-amber-500/30 flex items-center justify-center flex-shrink-0 text-sm text-amber-400"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono text-slate-500 font-bold">REG #106</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border text-amber-400 border-amber-500/30 bg-amber-950/50">Antisoborno</span></div>
+                        <h4 class="text-xs font-semibold text-white mt-1 leading-snug">Política Antisoborno de la EP Petroecuador</h4>
+                        <p class="text-[10px] font-mono text-slate-400 mt-1">EP Petroecuador &bull; 4 h &bull; 17/12/2026</p>
+                    </div>
+                </div>
+                <div class="course-card cyber-glass rounded-lg p-3.5 border border-slate-800/90 hover:border-cyan-500/50 transition-all flex items-start gap-3" data-category="hse" data-search="107 legislacion ambiental actualizada ep petroecuador 2026 ambiente normativa hse seguridad 2 horas">
+                    <div class="w-9 h-9 rounded bg-emerald-950/50 border border-emerald-500/30 flex items-center justify-center flex-shrink-0 text-sm text-emerald-400"><i class="fa-solid fa-leaf"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono text-slate-500 font-bold">REG #107</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border text-emerald-400 border-emerald-500/30 bg-emerald-950/50">Ambiente / HSE</span></div>
+                        <h4 class="text-xs font-semibold text-white mt-1 leading-snug">Legislación Ambiental Actualizada</h4>
+                        <p class="text-[10px] font-mono text-slate-400 mt-1">EP Petroecuador &bull; 2 h &bull; 21/12/2026</p>
+                    </div>
+                </div>
+                <div class="course-card cyber-glass rounded-lg p-3.5 border border-slate-800/90 hover:border-cyan-500/50 transition-all flex items-start gap-3" data-category="hse" data-search="108 supervisor de equipos de izaje asme b30 lifting equipment supervisor bureau veritas ecuador 2026 16 horas hse seguridad">
+                    <div class="w-9 h-9 rounded bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center flex-shrink-0 text-sm text-cyan-400"><i class="fa-solid fa-helmet-safety"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono text-slate-500 font-bold">REG #108</span><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border text-cyan-400 border-cyan-500/30 bg-cyan-950/50">Izaje / ASME B30</span></div>
+                        <h4 class="text-xs font-semibold text-white mt-1 leading-snug">Supervisor de Equipos de Izaje – ASME B30</h4>
+                        <p class="text-[10px] font-mono text-slate-400 mt-1">Bureau Veritas Ecuador &bull; 16 h &bull; 18/08/2026</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -1761,43 +1931,119 @@
             reader.readAsDataURL(file);
         }
 
-        function applyArmPose(rx, ry, ty, j1, j2) {
+        function setLineCoords(id, x1, y1, x2, y2) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.setAttribute('x1', x1.toFixed(1));
+            el.setAttribute('y1', y1.toFixed(1));
+            el.setAttribute('x2', x2.toFixed(1));
+            el.setAttribute('y2', y2.toFixed(1));
+        }
+
+        function applyArmPose(tx, ty, tiltDeg, rxDeg, ryDeg) {
+            // Hombro J1 fijo en el pórtico superior (viewBox 380x350)
+            const j1x = 190, j1y = 34;
+            const L1 = 68, L2 = 64;
+
+            // Posición objetivo de la muñeca J3 (acoplada al borde superior del marco 3D)
+            const wx = 190 + tx;
+            const wy = 116 + ty;
+
+            const dx = wx - j1x;
+            const dy = wy - j1y;
+            const dist = Math.min(Math.max(Math.hypot(dx, dy), 26), L1 + L2 - 2);
+            const baseAngle = Math.atan2(dy, dx);
+            const cosA = (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist);
+            const angleA = Math.acos(Math.min(1, Math.max(-1, cosA)));
+
+            // Codo doblado hacia la izquierda para perfil industrial realista
+            const theta1 = baseAngle + angleA;
+            const j2x = j1x + Math.cos(theta1) * L1;
+            const j2y = j1y + Math.sin(theta1) * L1;
+
+            const deg1 = (theta1 * 180 / Math.PI) - 90;
+            const deg2 = (Math.atan2(wy - j2y, wx - j2x) * 180 / Math.PI) - 90;
+
+            // Actualizar eslabones rígidos
+            ['link1-body', 'link1-recess', 'link1-accent'].forEach(id => setLineCoords(id, j1x, j1y, j2x, j2y));
+            ['link2-body', 'link2-recess', 'link2-accent'].forEach(id => setLineCoords(id, j2x, j2y, wx, wy));
+
+            // Actualizar pistón hidráulico auxiliar (entre pórtico y mitad del brazo 1)
+            const hx0 = 222, hy0 = 24;
+            const hx1 = j1x + (j2x - j1x) * 0.58;
+            const hy1 = j1y + (j2y - j1y) * 0.58;
+            const hmidx = hx0 + (hx1 - hx0) * 0.54;
+            const hmidy = hy0 + (hy1 - hy0) * 0.54;
+            setLineCoords('hyd-barrel', hx0, hy0, hmidx, hmidy);
+            setLineCoords('hyd-rod', hmidx, hmidy, hx1, hy1);
+
+            // Actualizar conducto flexible de cables
+            const cPath = `M 148,26 C ${118 + tx * 0.15},52 ${(j2x - 28).toFixed(1)},${(j2y - 4).toFixed(1)} ${(wx - 22).toFixed(1)},${(wy - 2).toFixed(1)}`;
+            const cable = document.getElementById('arm-cable-1');
+            const stripe = document.getElementById('arm-cable-1-stripe');
+            if (cable) cable.setAttribute('d', cPath);
+            if (stripe) stripe.setAttribute('d', cPath);
+
+            // Actualizar tambores de servo J2 y pinza J3
+            const j2 = document.getElementById('joint-j2');
+            if (j2) j2.setAttribute('transform', `translate(${j2x.toFixed(1)}, ${j2y.toFixed(1)})`);
+            const j3 = document.getElementById('joint-j3-gripper');
+            if (j3) j3.setAttribute('transform', `translate(${wx.toFixed(1)}, ${wy.toFixed(1)}) rotate(${tiltDeg.toFixed(1)})`);
+
+            // Sincronizar marco 3D físicamente debajo de las mordazas
             const frame = document.getElementById('photo-frame-3d');
-            const upper = document.getElementById('arm-upper-group');
-            const lower = document.getElementById('arm-lower-group');
+            if (frame) {
+                frame.style.top = `${(wy + 16).toFixed(1)}px`;
+                frame.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), 0) rotateZ(${tiltDeg.toFixed(1)}deg) rotateX(${rxDeg.toFixed(1)}deg) rotateY(${ryDeg.toFixed(1)}deg)`;
+            }
+
             const telemetry = document.getElementById('arm-telemetry');
-            if (frame) frame.style.transform = `translateY(${ty.toFixed(1)}px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
-            if (upper) upper.style.transform = `rotate(${j1.toFixed(1)}deg)`;
-            if (lower) lower.style.transform = `rotate(${j2.toFixed(1)}deg)`;
-            if (telemetry) telemetry.textContent = `X: ${ry.toFixed(1)} | Y: ${rx.toFixed(1)} | θ: ${j1.toFixed(0)}°`;
+            if (telemetry) {
+                telemetry.textContent = `J1: ${deg1.toFixed(0)}° | J2: ${deg2.toFixed(0)}° | J3: ${tiltDeg.toFixed(0)}°`;
+            }
         }
 
         (function initRoboticArm() {
             const station = document.getElementById('robot-station');
+            let targetTx = 0, targetTy = 0, targetTilt = 0, targetRx = 0, targetRy = 0;
+            let curTx = 0, curTy = 0, curTilt = 0, curRx = 0, curRy = 0;
+
             if (station) {
                 station.addEventListener('mousemove', (e) => {
                     armHovering = true;
                     const rect = station.getBoundingClientRect();
                     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
                     const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-                    applyArmPose(-ny * 14, nx * 16, ny * 6, nx * 10, -nx * 14);
+                    targetTx = nx * 28;
+                    targetTy = ny * 12;
+                    targetTilt = nx * 5.5;
+                    targetRx = -ny * 10;
+                    targetRy = nx * 14;
                 });
                 station.addEventListener('mouseleave', () => {
                     armHovering = false;
                 });
             }
+
             function loopArm() {
                 if (armAutoRunning && !armHovering) {
-                    armPhase += 0.025;
-                    const ry = Math.sin(armPhase) * 12;
-                    const rx = Math.cos(armPhase * 0.7) * 7;
-                    const ty = Math.sin(armPhase * 1.4) * 4;
-                    const j1 = Math.sin(armPhase) * 8;
-                    const j2 = -Math.sin(armPhase) * 12;
-                    applyArmPose(rx, ry, ty, j1, j2);
+                    armPhase += 0.022;
+                    targetTx = Math.sin(armPhase) * 24;
+                    targetTy = Math.sin(armPhase * 1.6) * 8;
+                    targetTilt = Math.sin(armPhase) * 4.2;
+                    targetRx = Math.cos(armPhase * 0.8) * 6;
+                    targetRy = Math.sin(armPhase) * 11;
                 }
+                const k = 0.09;
+                curTx += (targetTx - curTx) * k;
+                curTy += (targetTy - curTy) * k;
+                curTilt += (targetTilt - curTilt) * k;
+                curRx += (targetRx - curRx) * k;
+                curRy += (targetRy - curRy) * k;
+                applyArmPose(curTx, curTy, curTilt, curRx, curRy);
                 requestAnimationFrame(loopArm);
             }
+            applyArmPose(0, 0, 0, 0, 0);
             requestAnimationFrame(loopArm);
         })();
 
